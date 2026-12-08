@@ -1,15 +1,16 @@
 // server/src/validation/admin.validation.js
 import { z } from 'zod';
+import { reqErr } from './helpers.js';
 
 const objectIdRegex = /^[0-9a-fA-F]{24}$/;
 
 // Product variant schema
 const productVariantSchema = z.object({
-  unit: z.string({ required_error: 'Variant unit is required' }).trim().min(1),
-  price: z.coerce.number({ required_error: 'Variant price is required' }).min(0),
-  mrp: z.coerce.number({ required_error: 'Variant MRP is required' }).min(0),
-  stock: z.coerce.number({ required_error: 'Variant stock is required' }).int().min(0),
-  sku: z.string({ required_error: 'Variant SKU is required' }).trim().min(2).toUpperCase(),
+  unit: z.string(reqErr('Variant unit is required')).trim().min(1),
+  price: z.coerce.number(reqErr('Variant price is required')).min(0),
+  mrp: z.coerce.number(reqErr('Variant MRP is required')).min(0),
+  stock: z.coerce.number(reqErr('Variant stock is required')).int().min(0),
+  sku: z.string(reqErr('Variant SKU is required')).trim().min(2).toUpperCase(),
 });
 
 const isValidImagePath = (val) =>
@@ -22,7 +23,7 @@ const isValidImagePath = (val) =>
 // Product image schema
 const productImageSchema = z.object({
   url: z
-    .string({ required_error: 'Image URL is required' })
+    .string(reqErr('Image URL is required'))
     .trim()
     .min(1, 'Image URL cannot be empty')
     .refine(isValidImagePath, {
@@ -34,11 +35,11 @@ const productImageSchema = z.object({
 
 export const adminProductCreateSchema = z
   .object({
-    name: z.string({ required_error: 'Product name is required' }).trim().min(2).max(200),
+    name: z.string(reqErr('Product name is required')).trim().min(2).max(200),
     slug: z.string().trim().toLowerCase().optional(),
-    description: z.string({ required_error: 'Product description is required' }).trim().min(5),
+    description: z.string(reqErr('Product description is required')).trim().min(5),
     categoryId: z
-      .string({ required_error: 'Category ID is required' })
+      .string(reqErr('Category ID is required'))
       .regex(objectIdRegex, 'Invalid category ObjectId format'),
     brand: z.string().trim().optional().default('Zippy Fresh'),
     images: z.array(productImageSchema).min(1, 'At least one product image is required'),
@@ -76,10 +77,10 @@ export const adminStockUpdateSchema = z
 
 export const adminCategoryCreateSchema = z
   .object({
-    name: z.string({ required_error: 'Category name is required' }).trim().min(2).max(100),
+    name: z.string(reqErr('Category name is required')).trim().min(2).max(100),
     slug: z.string().trim().toLowerCase().optional(),
     image: z
-      .string({ required_error: 'Category image URL is required' })
+      .string(reqErr('Category image URL is required'))
       .trim()
       .min(1, 'Category image URL cannot be empty')
       .refine(isValidImagePath, {
@@ -112,21 +113,17 @@ export const adminCategoryUpdateSchema = z
 
 export const adminCouponCreateSchema = z
   .object({
-    code: z
-      .string({ required_error: 'Coupon code is required' })
-      .trim()
-      .min(2)
-      .max(30)
-      .toUpperCase(),
-    discountType: z.enum(['PERCENTAGE', 'FLAT'], {
-      required_error: 'Discount type must be PERCENTAGE or FLAT',
-    }),
-    discountValue: z.coerce.number({ required_error: 'Discount value is required' }).min(1),
+    code: z.string(reqErr('Coupon code is required')).trim().min(2).max(30).toUpperCase(),
+    discountType: z.enum(
+      ['PERCENTAGE', 'FLAT'],
+      reqErr('Discount type must be PERCENTAGE or FLAT')
+    ),
+    discountValue: z.coerce.number(reqErr('Discount value is required')).min(1),
     minOrderAmount: z.coerce.number().min(0).optional().default(0),
     maxDiscountAmount: z.coerce.number().min(0).optional().nullable(),
     usageLimit: z.coerce.number().int().min(1).optional().nullable(),
     validFrom: z.coerce.date().optional(),
-    validUntil: z.coerce.date({ required_error: 'Expiry date is required' }),
+    validUntil: z.coerce.date(reqErr('Expiry date is required')),
     isActive: z.boolean().optional().default(true),
   })
   .strict();
@@ -147,9 +144,9 @@ export const adminCouponUpdateSchema = z
 
 export const adminBannerCreateSchema = z
   .object({
-    title: z.string({ required_error: 'Banner title is required' }).trim().min(2).max(150),
+    title: z.string(reqErr('Banner title is required')).trim().min(2).max(150),
     imageUrl: z
-      .string({ required_error: 'Banner image URL is required' })
+      .string(reqErr('Banner image URL is required'))
       .trim()
       .min(1, 'Banner image URL cannot be empty')
       .refine(isValidImagePath, {
@@ -185,26 +182,23 @@ export const adminBannerUpdateSchema = z
 
 export const adminOrderStatusSchema = z
   .object({
-    status: z.enum(['PLACED', 'PACKED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED'], {
-      required_error: 'Status is required',
-    }),
+    status: z.enum(
+      ['PLACED', 'PACKED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED'],
+      reqErr('Status is required')
+    ),
     cancellationReason: z.string().trim().optional(),
   })
   .strict();
 
 export const adminOrderCancelSchema = z
   .object({
-    cancellationReason: z
-      .string({ required_error: 'Cancellation reason is required' })
-      .trim()
-      .min(3)
-      .max(255),
+    cancellationReason: z.string(reqErr('Cancellation reason is required')).trim().min(3).max(255),
   })
   .strict();
 
 export const adminBlockCustomerSchema = z
   .object({
-    isBlocked: z.boolean({ required_error: 'isBlocked boolean is required' }),
+    isBlocked: z.boolean(reqErr('isBlocked boolean is required')),
     reason: z.string().trim().optional().default('Blocked by admin'),
   })
   .strict();

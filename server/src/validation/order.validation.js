@@ -1,6 +1,7 @@
 // server/src/validation/order.validation.js
 import mongoose from 'mongoose';
 import { z } from 'zod';
+import { reqErr } from './helpers.js';
 
 const phoneRegex = /^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]{7,15}$/;
 const pincodeRegex = /^[1-9][0-9]{5}$/;
@@ -8,9 +9,9 @@ const pincodeRegex = /^[1-9][0-9]{5}$/;
 export const addToCartSchema = z
   .object({
     productId: z
-      .string({ required_error: 'Product ID is required' })
+      .string(reqErr('Product ID is required'))
       .refine((val) => mongoose.isValidObjectId(val), 'Invalid product ObjectId format'),
-    variantSku: z.string({ required_error: 'Variant SKU is required' }).trim().min(1),
+    variantSku: z.string(reqErr('Variant SKU is required')).trim().min(1),
     quantity: z.coerce
       .number()
       .int()
@@ -31,36 +32,36 @@ export const updateCartItemSchema = z
 
 export const mergeCartSchema = z
   .object({
-    guestSessionId: z.string({ required_error: 'Guest session ID is required' }).trim().min(1),
+    guestSessionId: z.string(reqErr('Guest session ID is required')).trim().min(1),
   })
   .strict();
 
 export const applyCouponSchema = z
   .object({
-    code: z.string({ required_error: 'Coupon code is required' }).trim().min(1).toUpperCase(),
+    code: z.string(reqErr('Coupon code is required')).trim().min(1).toUpperCase(),
   })
   .strict();
 
 export const validateCouponSchema = z
   .object({
-    code: z.string({ required_error: 'Coupon code is required' }).trim().min(1).toUpperCase(),
+    code: z.string(reqErr('Coupon code is required')).trim().min(1).toUpperCase(),
     subtotal: z.number().min(0).optional().default(0),
   })
   .strict();
 
 export const createAddressSchema = z
   .object({
-    fullName: z.string({ required_error: 'Full name is required' }).trim().min(2).max(100),
+    fullName: z.string(reqErr('Full name is required')).trim().min(2).max(100),
     phone: z
-      .string({ required_error: 'Phone number is required' })
+      .string(reqErr('Phone number is required'))
       .trim()
       .regex(phoneRegex, 'Invalid phone number format'),
-    addressLine1: z.string({ required_error: 'Address line 1 is required' }).trim().min(5).max(255),
+    addressLine1: z.string(reqErr('Address line 1 is required')).trim().min(5).max(255),
     addressLine2: z.string().trim().max(255).optional().nullable(),
-    city: z.string({ required_error: 'City is required' }).trim().min(2).max(100),
-    state: z.string({ required_error: 'State is required' }).trim().min(2).max(100),
+    city: z.string(reqErr('City is required')).trim().min(2).max(100),
+    state: z.string(reqErr('State is required')).trim().min(2).max(100),
     pincode: z
-      .string({ required_error: 'Pincode is required' })
+      .string(reqErr('Pincode is required'))
       .trim()
       .regex(pincodeRegex, 'Pincode must be a valid 6-digit Indian postal code'),
     landmark: z.string().trim().max(100).optional().nullable(),
@@ -89,11 +90,9 @@ export const updateAddressSchema = z
 export const checkoutSchema = z
   .object({
     addressId: z
-      .string({ required_error: 'Delivery address ID is required' })
+      .string(reqErr('Delivery address ID is required'))
       .uuid('Invalid address UUID format'),
-    paymentMethod: z.enum(['COD', 'RAZORPAY'], {
-      required_error: 'Payment method must be COD or RAZORPAY',
-    }),
+    paymentMethod: z.enum(['COD', 'RAZORPAY'], reqErr('Payment method must be COD or RAZORPAY')),
     couponCode: z.string().trim().toUpperCase().optional().nullable(),
     idempotencyKey: z.string().trim().max(128).optional().nullable(),
   })
@@ -101,13 +100,10 @@ export const checkoutSchema = z
 
 export const verifyPaymentSchema = z
   .object({
-    orderId: z.string({ required_error: 'Order ID is required' }).uuid('Invalid order UUID format'),
-    razorpayOrderId: z.string({ required_error: 'Razorpay order ID is required' }).trim().min(1),
-    razorpayPaymentId: z
-      .string({ required_error: 'Razorpay payment ID is required' })
-      .trim()
-      .min(1),
-    razorpaySignature: z.string({ required_error: 'Razorpay signature is required' }).trim().min(1),
+    orderId: z.string(reqErr('Order ID is required')).uuid('Invalid order UUID format'),
+    razorpayOrderId: z.string(reqErr('Razorpay order ID is required')).trim().min(1),
+    razorpayPaymentId: z.string(reqErr('Razorpay payment ID is required')).trim().min(1),
+    razorpaySignature: z.string(reqErr('Razorpay signature is required')).trim().min(1),
   })
   .strict();
 

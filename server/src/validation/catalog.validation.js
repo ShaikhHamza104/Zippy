@@ -1,5 +1,6 @@
 // server/src/validation/catalog.validation.js
 import { z } from 'zod';
+import { reqErr } from './helpers.js';
 
 const emptyToUndefined = (val) =>
   val === '' || val === undefined || val === null ? undefined : val;
@@ -26,7 +27,7 @@ export const productQuerySchema = z.object({
 
 export const searchQuerySchema = z.object({
   q: z
-    .string({ required_error: 'Search query parameter "q" is required' })
+    .string(reqErr('Search query parameter "q" is required'))
     .trim()
     .min(1, 'Search query cannot be empty')
     .max(100, 'Search query cannot exceed 100 characters'),
@@ -40,7 +41,7 @@ export const searchQuerySchema = z.object({
 
 export const suggestionsQuerySchema = z.object({
   q: z
-    .string({ required_error: 'Query parameter "q" is required' })
+    .string(reqErr('Query parameter "q" is required'))
     .trim()
     .min(1, 'Query parameter cannot be empty')
     .max(50, 'Query parameter cannot exceed 50 characters'),

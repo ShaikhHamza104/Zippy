@@ -1,17 +1,18 @@
 // server/src/validation/auth.validation.js
 import { z } from 'zod';
+import { reqErr } from './helpers.js';
 
 const phoneRegex = /^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]{7,15}$/;
 
 export const registerSchema = z
   .object({
     name: z
-      .string({ required_error: 'Name is required' })
+      .string(reqErr('Name is required'))
       .trim()
       .min(2, 'Name must be at least 2 characters long')
       .max(100, 'Name must not exceed 100 characters'),
     email: z
-      .string({ required_error: 'Email is required' })
+      .string(reqErr('Email is required'))
       .trim()
       .email('Please provide a valid email address')
       .toLowerCase(),
@@ -22,7 +23,7 @@ export const registerSchema = z
       .optional()
       .nullable(),
     password: z
-      .string({ required_error: 'Password is required' })
+      .string(reqErr('Password is required'))
       .min(8, 'Password must be at least 8 characters long')
       .max(128, 'Password must not exceed 128 characters'),
   })
@@ -31,23 +32,23 @@ export const registerSchema = z
 export const loginSchema = z
   .object({
     email: z
-      .string({ required_error: 'Email is required' })
+      .string(reqErr('Email is required'))
       .trim()
       .email('Please provide a valid email address')
       .toLowerCase(),
-    password: z.string({ required_error: 'Password is required' }).min(1, 'Password is required'),
+    password: z.string(reqErr('Password is required')).min(1, 'Password is required'),
   })
   .strict();
 
 export const createAdminSchema = z
   .object({
     name: z
-      .string({ required_error: 'Name is required' })
+      .string(reqErr('Name is required'))
       .trim()
       .min(2, 'Name must be at least 2 characters long')
       .max(100, 'Name must not exceed 100 characters'),
     email: z
-      .string({ required_error: 'Email is required' })
+      .string(reqErr('Email is required'))
       .trim()
       .email('Please provide a valid email address')
       .toLowerCase(),
@@ -58,7 +59,7 @@ export const createAdminSchema = z
       .optional()
       .nullable(),
     password: z
-      .string({ required_error: 'Password is required' })
+      .string(reqErr('Password is required'))
       .min(8, 'Password must be at least 8 characters long')
       .max(128, 'Password must not exceed 128 characters'),
   })
@@ -67,7 +68,7 @@ export const createAdminSchema = z
 export const forgotPasswordSchema = z
   .object({
     email: z
-      .string({ required_error: 'Email is required' })
+      .string(reqErr('Email is required'))
       .trim()
       .email('Please provide a valid email address')
       .toLowerCase(),
@@ -76,9 +77,9 @@ export const forgotPasswordSchema = z
 
 export const resetPasswordSchema = z
   .object({
-    token: z.string({ required_error: 'Reset token is required' }).min(1, 'Token is required'),
+    token: z.string(reqErr('Reset token is required')).min(1, 'Token is required'),
     newPassword: z
-      .string({ required_error: 'New password is required' })
+      .string(reqErr('New password is required'))
       .min(8, 'Password must be at least 8 characters long')
       .max(128, 'Password must not exceed 128 characters'),
   })
@@ -87,10 +88,10 @@ export const resetPasswordSchema = z
 export const changePasswordSchema = z
   .object({
     currentPassword: z
-      .string({ required_error: 'Current password is required' })
+      .string(reqErr('Current password is required'))
       .min(1, 'Current password is required'),
     newPassword: z
-      .string({ required_error: 'New password is required' })
+      .string(reqErr('New password is required'))
       .min(8, 'New password must be at least 8 characters long')
       .max(128, 'New password must not exceed 128 characters'),
   })
@@ -98,9 +99,7 @@ export const changePasswordSchema = z
 
 export const verifyEmailSchema = z
   .object({
-    token: z
-      .string({ required_error: 'Verification token is required' })
-      .min(1, 'Token is required'),
+    token: z.string(reqErr('Verification token is required')).min(1, 'Token is required'),
   })
   .strict();
 

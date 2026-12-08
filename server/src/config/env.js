@@ -75,7 +75,7 @@ const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {
   console.error(
     'Invalid environment variables detected:',
-    JSON.stringify(parsed.error.format(), null, 2)
+    JSON.stringify(z.treeifyError(parsed.error), null, 2)
   );
   process.exit(1);
 }
